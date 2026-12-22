@@ -54,9 +54,40 @@ h2{font-size:23px}p{line-height:2}
 .footer{margin-top:22px;font-size:23px}#colorName{font-size:15px;font-weight:bold;min-height:24px}
 @media(max-width:430px){body{padding:6px}.app{padding:12px}.teacher{padding:9px;gap:7px}.teacher-text{font-size:14px}.teacher-icon{font-size:35px}.paint{width:43px;height:43px}.palette{gap:10px}.cell{border-radius:6px}#board{gap:3px}.stat{font-size:13px;padding:10px 6px}.small{font-size:13px;padding:11px}.main-btn{font-size:17px;padding:14px 21px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* جلوه‌های شاد کودکانه */
+body{background-size:200% 200%;animation:skyShift 18s ease-in-out infinite}
+@keyframes skyShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+.app{animation:appEnter .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes appEnter{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hero{filter:drop-shadow(0 8px 8px #8b5cf633);animation:mascotDance 3s ease-in-out infinite}
+@keyframes mascotDance{0%,100%{transform:translateY(0) rotate(-5deg)}25%{transform:translateY(-13px) rotate(7deg)}50%{transform:translateY(-4px) rotate(-4deg)}75%{transform:translateY(-15px) rotate(5deg)}}
+.main-btn,.small,.level{transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+.main-btn:hover,.small:hover,.level:hover{transform:translateY(-4px) scale(1.035);filter:brightness(1.06)}
+.level{animation:levelPop .5s both}
+@keyframes levelPop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+.cell.filled{animation:rainbowPop .48s cubic-bezier(.18,.89,.32,1.35);box-shadow:inset 0 0 0 2px #ffffffaa,0 3px 8px #6650a533}
+@keyframes rainbowPop{0%{transform:scale(.65) rotate(-9deg);filter:brightness(1.5)}65%{transform:scale(1.13) rotate(5deg)}100%{transform:scale(1) rotate(0);filter:brightness(1)}}
+.paint.selected{animation:paintPulse .8s ease-in-out infinite alternate}
+@keyframes paintPulse{to{box-shadow:0 0 0 7px #8b5cf633,0 4px 12px #0003}}
+#message{transition:background .25s,transform .25s;animation:messageIn .35s ease}
+@keyframes messageIn{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+#success .reward{animation:trophyDance 1s ease-in-out infinite}
+@keyframes trophyDance{0%,100%{transform:rotate(-8deg) scale(1)}50%{transform:rotate(8deg) scale(1.12)}}
+#earnedStars{animation:starsGlow 1.2s ease-in-out infinite alternate}
+@keyframes starsGlow{to{transform:scale(1.12);filter:drop-shadow(0 0 10px #ffc928)}}
+#floatingDecor{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.floaty{position:absolute;bottom:-70px;opacity:.34;font-size:clamp(22px,5vw,42px);animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}12%{opacity:.35}85%{opacity:.35}100%{transform:translateY(-115vh) rotate(300deg);opacity:0}}
+.app{position:relative;z-index:1}
+.confetti{filter:drop-shadow(0 3px 2px #0002);animation:fall 3s cubic-bezier(.2,.7,.3,1) forwards}
+.spark-burst{position:absolute;z-index:5;pointer-events:none;font-size:20px;animation:sparkBurst .75s ease-out forwards}
+@keyframes sparkBurst{0%{opacity:1;transform:translate(-50%,-50%) scale(.3) rotate(0)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(130deg)}}
+
 </style>
 </head>
 <body>
+<div id="floatingDecor" aria-hidden="true"></div>
 <div id="celebration"></div>
 <main class="app">
 <h1>🌈 سرزمین رنگ‌های آینه‌ای</h1>
@@ -175,9 +206,30 @@ function paintCell(r,c,el){
  if(finished||selected<0){message("اول یکی از رنگ‌های پایین را انتخاب کن! 🎨");return}
  const t=targets.find(x=>x.r===r&&x.c===c);if(!t||t.done)return;
  if(t.color!==selected){mistakes++;el.classList.remove("bad");void el.offsetWidth;el.classList.add("bad");message("نزدیک بود! به رنگ خانه‌ی روبه‌رو دقت کن و دوباره امتحان کن. 💪");tone(180,.18);return}
- t.done=true;completed++;el.style.background=colors[selected].hex;el.textContent="";el.classList.remove("empty");el.classList.add("filled");el.disabled=true;el.setAttribute("aria-label","رنگ‌شده "+colors[selected].name);
+ t.done=true;completed++;el.style.background=colors[selected].hex;el.textContent="";el.classList.remove("empty");el.classList.add("filled");sparkleAt(el);el.disabled=true;el.setAttribute("aria-label","رنگ‌شده "+colors[selected].name);
  tone(660,.1);update();message("آفرین! چه انتخاب دقیقی! 🌟");
  if(completed===targets.length)setTimeout(finishLevel,450);
+}
+function sparkleAt(el){
+ const board=$("board"), rect=el.getBoundingClientRect(), host=board.getBoundingClientRect();
+ const symbols=["✨","⭐","💖","🌟"];
+ for(let i=0;i<5;i++){
+  const p=document.createElement("span");p.className="spark-burst";p.textContent=symbols[i%symbols.length];
+  p.style.left=(rect.left-host.left+rect.width/2)+"px";p.style.top=(rect.top-host.top+rect.height/2)+"px";
+  const angle=(Math.PI*2*i/5),distance=28+Math.random()*15;
+  p.style.setProperty("--dx",(Math.cos(angle)*distance-10)+"px");
+  p.style.setProperty("--dy",(Math.sin(angle)*distance-10)+"px");
+  board.appendChild(p);setTimeout(()=>p.remove(),850);
+ }
+}
+function addFloatingDecor(){
+ const box=$("floatingDecor");if(!box||box.childElementCount)return;
+ const symbols=["🌟","🦋","🌈","💖","✨","🎈"];
+ for(let i=0;i<13;i++){
+  const e=document.createElement("span");e.className="floaty";e.textContent=symbols[i%symbols.length];
+  e.style.left=(Math.random()*100)+"%";e.style.animationDuration=(12+Math.random()*13)+"s";
+  e.style.animationDelay=(-Math.random()*22)+"s";box.appendChild(e);
+ }
 }
 function update(){$("remaining").textContent=fa(targets.length-completed);$("points").textContent=fa(Math.max(0,completed*10-mistakes*2-hints*2));$("bar").style.width=(targets.length?completed/targets.length*100:0)+"%"}
 function giveHint(){
@@ -198,6 +250,7 @@ function finishLevel(){
 }
 function celebrate(){const box=$("celebration");box.innerHTML="";const bits=["🎉","⭐","🌈","✨","🎊"];for(let i=0;i<24;i++){const e=document.createElement("span");e.className="confetti";e.textContent=bits[i%bits.length];e.style.left=(Math.random()*100)+"%";e.style.animationDelay=(Math.random()*.8)+"s";box.appendChild(e)}setTimeout(()=>box.innerHTML="",3200)}
 function nextLevel(){if(current<7)startLevel(current+1);else goHome()}
+addFloatingDecor();
 goHome();
 </script>
 </body>
